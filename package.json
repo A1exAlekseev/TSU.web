@@ -1,0 +1,12 @@
+{
+  "name": "tsu-web-lab6-calc",
+  "version": "1.0.0",
+  "description": "ЛР6 вариант 5 — калькулятор на Express + PWA",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор | ЛР6</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1a0b2e">
+  <link rel="icon" href="/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+  <header>
+    <h1>Калькулятор (вариант 5)</h1>
+    <nav>
+      <a href="/">Главная</a>
+      <a href="/about">О себе</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="calc">
+      <h2>Арифметический калькулятор</h2>
+      <form id="calcForm">
+        <input type="number" step="any" id="a" placeholder="Число A" required>
+        <select id="op">
+          <option value="+">+</option>
+          <option value="-">−</option>
+          <option value="*">×</option>
+          <option value="/">÷</option>
+        </select>
+        <input type="number" step="any" id="b" placeholder="Число B" required>
+        <button type="submit">Посчитать</button>
+      </form>
+      <div id="result" class="result"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Лабораторная работа №6 — Express + PWA</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
