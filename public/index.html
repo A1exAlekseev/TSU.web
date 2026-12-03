@@ -2,45 +2,154 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Калькулятор | ЛР6</title>
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#1a0b2e">
-  <link rel="icon" href="/icon-192.png" type="image/png">
-  <link rel="apple-touch-icon" href="/icon-192.png">
+  <title>Фильмы — ЛР7</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #f5f5f5;
+    }
+    h1 { margin-bottom: 5px; }
+    .subtitle { color: #666; margin-bottom: 30px; }
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    input, button {
+      padding: 8px 12px;
+      margin: 4px;
+      font-size: 14px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover { background: #0056b3; }
+    button.delete { background: #dc3545; }
+    button.delete:hover { background: #c82333; }
+    button.edit { background: #ffc107; color: #000; }
+    button.edit:hover { background: #e0a800; }
+    .movie {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .movie-info strong { font-size: 16px; }
+    .meta { color: #555; font-size: 14px; margin-top: 4px; }
+    .empty { color: #888; font-style: italic; }
+    .actions button { margin-left: 6px; }
+  </style>
 </head>
 <body>
-  <header>
-    <h1>Калькулятор (вариант 5)</h1>
-    <nav>
-      <a href="/">Главная</a>
-      <a href="/about">О себе</a>
-    </nav>
-  </header>
+  <h1>Фильмы</h1>
+  <div class="subtitle">Лабораторная работа №7 • Вариант 5</div>
 
-  <main>
-    <section class="calc">
-      <h2>Арифметический калькулятор</h2>
-      <form id="calcForm">
-        <input type="number" step="any" id="a" placeholder="Число A" required>
-        <select id="op">
-          <option value="+">+</option>
-          <option value="-">−</option>
-          <option value="*">×</option>
-          <option value="/">÷</option>
-        </select>
-        <input type="number" step="any" id="b" placeholder="Число B" required>
-        <button type="submit">Посчитать</button>
-      </form>
-      <div id="result" class="result"></div>
-    </section>
-  </main>
+  <form id="form">
+    <input name="title" placeholder="Название" required>
+    <input name="genre" placeholder="Жанр">
+    <input name="rating" type="number" step="0.1" min="0" max="10" placeholder="Рейтинг" required>
+    <input name="release_year" type="number" placeholder="Год" required>
+    <button type="submit" id="submitBtn">Добавить</button>
+    <button type="button" id="cancelBtn" style="display:none; background:#6c757d;">Отмена</button>
+  </form>
 
-  <footer>
-    <p>Лабораторная работа №6 — Express + PWA</p>
-  </footer>
+  <div id="list"></div>
 
-  <script src="/app.js"></script>
+  <script>
+    const list = document.getElementById('list');
+    const form = document.getElementById('form');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    let editingId = null;
+
+    async function load() {
+      const res = await fetch('/api/movies');
+      const movies = await res.json();
+
+      if (!movies.length) {
+        list.innerHTML = '<div class="empty">Пока нет фильмов</div>';
+        return;
+      }
+
+      list.innerHTML = movies.map(m => `
+        <div class="movie">
+          <div class="movie-info">
+            <strong>${m.title}</strong>
+            <div class="meta">${m.genre || '—'} • ${m.release_year} • ★ ${m.rating}</div>
+          </div>
+          <div class="actions">
+            <button class="edit" onclick="edit(${m.id}, '${m.title.replace(/'/g, "\\'")}', '${(m.genre||'').replace(/'/g, "\\'")}', ${m.rating}, ${m.release_year})">Изменить</button>
+            <button class="delete" onclick="remove(${m.id})">Удалить</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function edit(id, title, genre, rating, year) {
+      editingId = id;
+      form.title.value = title;
+      form.genre.value = genre;
+      form.rating.value = rating;
+      form.release_year.value = year;
+      submitBtn.textContent = 'Сохранить';
+      cancelBtn.style.display = 'inline-block';
+      form.title.focus();
+    }
+
+    cancelBtn.onclick = () => {
+      editingId = null;
+      form.reset();
+      submitBtn.textContent = 'Добавить';
+      cancelBtn.style.display = 'none';
+    };
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      data.rating = parseFloat(data.rating);
+      data.release_year = parseInt(data.release_year);
+
+      const url = editingId ? `/api/movies/${editingId}` : '/api/movies';
+      const method = editingId ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        form.reset();
+        editingId = null;
+        submitBtn.textContent = 'Добавить';
+        cancelBtn.style.display = 'none';
+        load();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Ошибка');
+      }
+    };
+
+    async function remove(id) {
+      if (!confirm('Удалить фильм?')) return;
+      await fetch(`/api/movies/${id}`, { method: 'DELETE' });
+      load();
+    }
+
+    load();
+  </script>
 </body>
 </html>

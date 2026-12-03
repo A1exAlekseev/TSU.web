@@ -1,12 +1,13 @@
 {
-  "name": "tsu-web-lab6-calc",
+  "name": "tsu-web-lab7-movies",
   "version": "1.0.0",
-  "description": "ЛР6 вариант 5 — калькулятор на Express + PWA",
+  "description": "ЛР7 вариант 5 — Фильмы",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "express": "^4.21.0"
+    "express": "^4.21.0",
+    "sql.js": "^1.12.0"
   }
 }
